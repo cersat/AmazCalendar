@@ -1,0 +1,72 @@
+{
+	"configVersion": "v2",
+	"app": {
+		"appId": 1010101,
+		"appName": "Супер-календарь",
+		"appType": "app",
+		"version": {
+			"code": 7,
+			"name": "0.7.0"
+		},
+		"icon": "icon.png",
+		"vender": "dar",
+		"description": "Super calendar"
+	},
+	"permissions": [
+		"device:os.local_storage"
+	],
+	"runtime": {
+		"apiVersion": {
+			"compatible": "1.0.0",
+			"target": "1.0.1",
+			"minVersion": "1.0.0"
+		}
+	},
+	"debug": false,
+	"targets": {
+		"gts4mini": {
+			"module": {
+				"page": {
+					"pages": [
+						"page/index",
+						"page/week",
+						"page/day",
+						"page/event",
+						"page/groups",
+						"page/group",
+						"page/text",
+						"page/alert",
+						"page/wheel",
+						"page/days"
+					]
+				},
+				"app-side": {
+					"path": "app-side/index"
+				},
+				"setting": {
+					"path": "setting/index"
+				}
+			},
+			"platforms": [
+				{
+					"name": "gts4mini",
+					"deviceSource": 246
+				},
+				{
+					"name": "gts4mini-w",
+					"deviceSource": 247
+				}
+			],
+			"designWidth": 336
+		}
+	},
+	"i18n": {
+		"ru-RU": {
+			"appName": "Супер-календарь"
+		},
+		"en-US": {
+			"appName": "Super Calendar"
+		}
+	},
+	"defaultLanguage": "ru-RU"
+}
