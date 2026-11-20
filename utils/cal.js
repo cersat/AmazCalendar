@@ -318,3 +318,28 @@ export function daysLabel(mask) {
 	for (let i = 0; i < 7; i++) if ((mask >> i) & 1) out.push(WD[i])
 	return out.join(', ')
 }
+
+// для недельного обзора: соседние и пересекающиеся события одного цвета (расстояние до gap минут) сливаются в один блок
+export function mergeBlocks(items, gap) {
+	const byColor = {}
+	items.forEach((o) => {
+		const k = o.g.c
+		;(byColor[k] = byColor[k] || []).push(o)
+	})
+	const out = []
+	Object.keys(byColor).forEach((k) => {
+		let cur = null
+		byColor[k]
+			.slice()
+			.sort((x, y) => x.a - y.a)
+			.forEach((o) => {
+				if (cur && o.a <= cur.b + gap) {
+					if (o.b > cur.b) cur.b = o.b
+				} else {
+					cur = { a: o.a, b: o.b, g: o.g }
+					out.push(cur)
+				}
+			})
+	})
+	return out
+}
