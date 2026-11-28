@@ -3,6 +3,7 @@ import { gd, store } from '../utils/store'
 import { dayOccurrences, layoutLanes, mergeBlocks, addDays, mondayOf, WD, MON } from '../utils/cal'
 import { openDay, openNew } from '../utils/nav'
 import { todayParts, nowDate } from '../utils/time'
+import { ZUI, definePage } from '../utils/zos'
 
 const X0 = 14
 const COL_W = 44
@@ -22,7 +23,7 @@ const MERGE_GAP = 8 // минут
 // неделя = страница, листается вверх/вниз. Каждая страница — очередь маленьких заданий;
 // за такт выполняется не больше BUDGET виджетов, сначала для открытой страницы, потом для соседних.
 // Ушедшие страницы стираются так же порциями. Опрос номера страницы и рисование — один таймер.
-Page({
+Page(definePage({
 	state: { pages: {}, dying: [], timer: null, cur: BACK, base: null },
 
 	onInit() {
@@ -34,10 +35,10 @@ Page({
 
 	build() {
 		hideStatusBar()
-		hmUI.setScrollView(true, H, PAGES, true)
+		ZUI.setScrollView(true, H, PAGES, true)
 		this.settle()
 		this.work(40) // каркас открытой недели сразу, остальное доедет по тактам
-		if (this.state.cur > 0) hmUI.scrollToPage(this.state.cur, false)
+		if (this.state.cur > 0) ZUI.scrollToPage(this.state.cur, false)
 		this.state.timer = setInterval(() => this.tick(), TICK_MS)
 	},
 
@@ -48,7 +49,7 @@ Page({
 	tick() {
 		let p
 		try {
-			p = hmUI.getScrollCurrentPage()
+			p = ZUI.getScrollCurrentPage()
 		} catch (e) {
 			return
 		}
@@ -89,7 +90,7 @@ Page({
 			// потом стираем ушедшие, чтобы живых виджетов не копилось
 			const ui = st.dying[0]
 			const part = ui.items.splice(0, budget)
-			part.forEach((w) => hmUI.deleteWidget(w))
+			part.forEach((w) => ZUI.deleteWidget(w))
 			budget -= part.length
 			if (!ui.items.length) st.dying.shift()
 		}
@@ -105,7 +106,7 @@ Page({
 		const jobs = []
 
 		jobs.push(() => {
-			label(ui, 46, y0 + 14, 200, 40, mon.d + ' ' + MON[mon.m - 1] + ' - ' + sun.d + ' ' + MON[sun.m - 1], 20, C.text, hmUI.align.LEFT)
+			label(ui, 46, y0 + 14, 200, 40, mon.d + ' ' + MON[mon.m - 1] + ' - ' + sun.d + ' ' + MON[sun.m - 1], 20, C.text, ZUI.align.LEFT)
 			button(ui, 258, y0 + 16, 50, 40, '+', () => this.add(), C.accent, C.accentPress, 30)
 			return 2
 		})
@@ -116,10 +117,10 @@ Page({
 				const x = X0 + i * COL_W
 				const isToday = a.y === today.y && a.m === today.m && a.d === today.d
 				const open = () => openDay(a)
-				const head = label(ui, x, y0 + LABEL_Y, COL_W - 2, 32, WD[i] + '\n' + a.d, 14, isToday ? C.accent : C.dim, hmUI.align.CENTER_H, hmUI.text_style.WRAP)
-				const bg = ui.add(hmUI.widget.FILL_RECT, { x, y: gy, w: COL_W - 2, h: GRID_H, radius: 6, color: C.card })
-				head.addEventListener(hmUI.event.CLICK_UP, open)
-				bg.addEventListener(hmUI.event.CLICK_UP, open)
+				const head = label(ui, x, y0 + LABEL_Y, COL_W - 2, 32, WD[i] + '\n' + a.d, 14, isToday ? C.accent : C.dim, ZUI.align.CENTER_H, ZUI.text_style.WRAP)
+				const bg = ui.add(ZUI.widget.FILL_RECT, { x, y: gy, w: COL_W - 2, h: GRID_H, radius: 6, color: C.card })
+				head.addEventListener(ZUI.event.CLICK_UP, open)
+				bg.addEventListener(ZUI.event.CLICK_UP, open)
 				return 2
 			})
 		}
@@ -127,7 +128,7 @@ Page({
 		// рисочки каждые 3 часа одной линией через всю неделю
 		jobs.push(() => {
 			for (let h = 3; h < 24; h += 3) {
-				ui.add(hmUI.widget.FILL_RECT, { x: X0 + 2, y: gy + Math.round(h * HOUR_H), w: COL_W * 7 - 6, h: 1, color: 0x3a3a3c })
+				ui.add(ZUI.widget.FILL_RECT, { x: X0 + 2, y: gy + Math.round(h * HOUR_H), w: COL_W * 7 - 6, h: 1, color: 0x3a3a3c })
 			}
 			return 7
 		})
@@ -140,7 +141,7 @@ Page({
 				let n = 0
 				layoutLanes(mergeBlocks(dayOccurrences(store(), a.y, a.m, a.d), MERGE_GAP)).forEach((o) => {
 					const lw = Math.floor((COL_W - 6) / o.lanes)
-					const r = ui.add(hmUI.widget.FILL_RECT, {
+					const r = ui.add(ZUI.widget.FILL_RECT, {
 						x: x + 2 + o.lane * lw,
 						y: gy + Math.round((o.a * HOUR_H) / 60),
 						w: lw - 1,
@@ -148,13 +149,13 @@ Page({
 						radius: 3,
 						color: o.g.c
 					})
-					r.addEventListener(hmUI.event.CLICK_UP, open)
+					r.addEventListener(ZUI.event.CLICK_UP, open)
 					n++
 				})
 				if (a.y === today.y && a.m === today.m && a.d === today.d) {
 					const t = nowDate()
 					const ny = gy + Math.round(((t.getHours() * 60 + t.getMinutes()) * HOUR_H) / 60)
-					ui.add(hmUI.widget.FILL_RECT, { x, y: ny, w: COL_W - 2, h: 2, color: C.now }).addEventListener(hmUI.event.CLICK_UP, open)
+					ui.add(ZUI.widget.FILL_RECT, { x, y: ny, w: COL_W - 2, h: 2, color: C.now }).addEventListener(ZUI.event.CLICK_UP, open)
 					n++
 				}
 				return n
@@ -167,4 +168,4 @@ Page({
 		const t = todayParts()
 		openNew(t.y, t.m, t.d)
 	}
-})
+}))

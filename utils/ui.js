@@ -1,4 +1,6 @@
-export const { width: W, height: H } = hmSetting.getDeviceInfo()
+import { ZUI, W, H, goBack } from './zos'
+
+export { W, H }
 
 // экран GTS 4 mini скруглён — контент держим подальше от углов
 export const PAD = 14
@@ -21,8 +23,8 @@ export const C = {
 }
 
 export function hideStatusBar() {
-	if (typeof hmUI.setStatusBarVisible === 'function') {
-		hmUI.setStatusBarVisible(false)
+	if (typeof ZUI.setStatusBarVisible === 'function') {
+		ZUI.setStatusBarVisible(false)
 	}
 }
 
@@ -32,19 +34,19 @@ export class Layer {
 		this.items = []
 	}
 	add(type, opts) {
-		const w = hmUI.createWidget(type, opts)
+		const w = ZUI.createWidget(type, opts)
 		this.items.push(w)
 		return w
 	}
 	clear() {
-		this.items.forEach((w) => hmUI.deleteWidget(w))
+		this.items.forEach((w) => ZUI.deleteWidget(w))
 		this.items = []
 	}
 }
 
 // переход назад чуть позже: страница не должна рушиться прямо внутри обработчика своей кнопки
 export function back() {
-	setTimeout(() => hmApp.goBack(), 40)
+	setTimeout(() => goBack(), 40)
 }
 
 export function textOn(color) {
@@ -55,22 +57,22 @@ export function textOn(color) {
 }
 
 export function label(layer, x, y, w, h, text, size, color, align, style) {
-	return layer.add(hmUI.widget.TEXT, {
+	return layer.add(ZUI.widget.TEXT, {
 		x,
 		y,
 		w,
 		h,
 		color: color === undefined ? C.text : color,
 		text_size: size || 22,
-		align_h: align === undefined ? hmUI.align.LEFT : align,
-		align_v: hmUI.align.CENTER_V,
-		text_style: style === undefined ? hmUI.text_style.ELLIPSIS : style,
+		align_h: align === undefined ? ZUI.align.LEFT : align,
+		align_v: ZUI.align.CENTER_V,
+		text_style: style === undefined ? ZUI.text_style.ELLIPSIS : style,
 		text
 	})
 }
 
 export function button(layer, x, y, w, h, text, fn, color, pressColor, size) {
-	return layer.add(hmUI.widget.BUTTON, {
+	return layer.add(ZUI.widget.BUTTON, {
 		x,
 		y,
 		w,
@@ -87,7 +89,7 @@ export function button(layer, x, y, w, h, text, fn, color, pressColor, size) {
 
 // плитка: цветной прямоугольник + текст, оба ловят тап; цвет и текст можно менять на лету
 export function tile(layer, x, y, w, h, text, fn, color, size, textColor) {
-	const rect = layer.add(hmUI.widget.FILL_RECT, {
+	const rect = layer.add(ZUI.widget.FILL_RECT, {
 		x,
 		y,
 		w,
@@ -95,31 +97,31 @@ export function tile(layer, x, y, w, h, text, fn, color, size, textColor) {
 		radius: 12,
 		color: color === undefined ? C.card : color
 	})
-	const txt = label(layer, x + 4, y, w - 8, h, text, size || 22, textColor, hmUI.align.CENTER_H)
+	const txt = label(layer, x + 4, y, w - 8, h, text, size || 22, textColor, ZUI.align.CENTER_H)
 	if (fn) {
-		rect.addEventListener(hmUI.event.CLICK_UP, fn)
-		txt.addEventListener(hmUI.event.CLICK_UP, fn)
+		rect.addEventListener(ZUI.event.CLICK_UP, fn)
+		txt.addEventListener(ZUI.event.CLICK_UP, fn)
 	}
 	return {
 		rect,
 		txt,
 		setColor(c) {
-			rect.setProperty(hmUI.prop.COLOR, c)
+			rect.setProperty(ZUI.prop.COLOR, c)
 		},
 		setText(t) {
-			txt.setProperty(hmUI.prop.TEXT, t)
+			txt.setProperty(ZUI.prop.TEXT, t)
 		},
 		setTextColor(c) {
-			txt.setProperty(hmUI.prop.COLOR, c)
+			txt.setProperty(ZUI.prop.COLOR, c)
 		}
 	}
 }
 
 // пустой «хвост» страницы, чтобы последний ряд не прилипал к краю при прокрутке
 export function tail(layer, y, h) {
-	layer.add(hmUI.widget.FILL_RECT, { x: 0, y, w: W, h: h || 60, color: C.bg })
+	layer.add(ZUI.widget.FILL_RECT, { x: 0, y, w: W, h: h || 60, color: C.bg })
 }
 
 export function flash(layer, text, color) {
-	return label(layer, PAD, TOP + 2, W - PAD * 2, 30, text, 18, color || C.danger, hmUI.align.CENTER_H)
+	return label(layer, PAD, TOP + 2, W - PAD * 2, 30, text, 18, color || C.danger, ZUI.align.CENTER_H)
 }

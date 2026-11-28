@@ -1,4 +1,5 @@
 import { C, textOn } from './ui'
+import { ZUI } from './zos'
 
 // крутилка из обычных виджетов: окно из нескольких строк, значение в центре.
 // Тянешь вверх/вниз пальцем или тапаешь по соседней строке — она встаёт в центр.
@@ -30,16 +31,16 @@ export function createWheel(layer, x, y, w, opts) {
 		for (let k = 0; k < slots; k++) {
 			const it = itemAt(st.index + k - mid)
 			if (!it) {
-				rects[k].setProperty(hmUI.prop.COLOR, C.bg)
-				texts[k].setProperty(hmUI.prop.TEXT, '')
+				rects[k].setProperty(ZUI.prop.COLOR, C.bg)
+				texts[k].setProperty(ZUI.prop.TEXT, '')
 			} else if (it.color !== undefined) {
-				rects[k].setProperty(hmUI.prop.COLOR, it.color)
-				texts[k].setProperty(hmUI.prop.TEXT, it.label)
-				texts[k].setProperty(hmUI.prop.COLOR, textOn(it.color))
+				rects[k].setProperty(ZUI.prop.COLOR, it.color)
+				texts[k].setProperty(ZUI.prop.TEXT, it.label)
+				texts[k].setProperty(ZUI.prop.COLOR, textOn(it.color))
 			} else {
-				rects[k].setProperty(hmUI.prop.COLOR, k === mid ? 0x2c2c2e : C.card)
-				texts[k].setProperty(hmUI.prop.TEXT, it.label)
-				texts[k].setProperty(hmUI.prop.COLOR, dimColor(k))
+				rects[k].setProperty(ZUI.prop.COLOR, k === mid ? 0x2c2c2e : C.card)
+				texts[k].setProperty(ZUI.prop.TEXT, it.label)
+				texts[k].setProperty(ZUI.prop.COLOR, dimColor(k))
 			}
 		}
 	}
@@ -52,7 +53,7 @@ export function createWheel(layer, x, y, w, opts) {
 	}
 
 	// рамка выбранной строки лежит под строками, чтобы не перехватывать касания
-	layer.add(hmUI.widget.FILL_RECT, { x: x - 3, y: y + mid * ih - 3, w: w + 6, h: ih - 2 + 6, radius: 14, color: C.accent })
+	layer.add(ZUI.widget.FILL_RECT, { x: x - 3, y: y + mid * ih - 3, w: w + 6, h: ih - 2 + 6, radius: 14, color: C.accent })
 
 	const onDown = (info) => {
 		st.lastY = info && typeof info.y === 'number' ? info.y : null
@@ -78,17 +79,17 @@ export function createWheel(layer, x, y, w, opts) {
 
 	for (let k = 0; k < slots; k++) {
 		const ry = y + k * ih
-		const rect = layer.add(hmUI.widget.FILL_RECT, { x, y: ry, w, h: ih - 2, radius: 12, color: C.card })
-		const txt = layer.add(hmUI.widget.TEXT, {
+		const rect = layer.add(ZUI.widget.FILL_RECT, { x, y: ry, w, h: ih - 2, radius: 12, color: C.card })
+		const txt = layer.add(ZUI.widget.TEXT, {
 			x: x + 4,
 			y: ry,
 			w: w - 8,
 			h: ih - 2,
 			color: C.text,
 			text_size: size,
-			align_h: hmUI.align.CENTER_H,
-			align_v: hmUI.align.CENTER_V,
-			text_style: hmUI.text_style.ELLIPSIS,
+			align_h: ZUI.align.CENTER_H,
+			align_v: ZUI.align.CENTER_V,
+			text_style: ZUI.text_style.ELLIPSIS,
 			text: ''
 		})
 		const onUp = () => {
@@ -97,9 +98,9 @@ export function createWheel(layer, x, y, w, opts) {
 			st.lastY = null
 		}
 		;[rect, txt].forEach((wd) => {
-			wd.addEventListener(hmUI.event.CLICK_DOWN, onDown)
-			wd.addEventListener(hmUI.event.MOVE, onMove)
-			wd.addEventListener(hmUI.event.CLICK_UP, onUp)
+			wd.addEventListener(ZUI.event.CLICK_DOWN, onDown)
+			wd.addEventListener(ZUI.event.MOVE, onMove)
+			wd.addEventListener(ZUI.event.CLICK_UP, onUp)
 		})
 		rects.push(rect)
 		texts.push(txt)

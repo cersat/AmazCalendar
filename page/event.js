@@ -3,12 +3,13 @@ import { gd, store, saveStore, nextId } from '../utils/store'
 import { groupMap, REP, hhmm, WD, MON, fmtShift, dowOf, dim, daysLabel } from '../utils/cal'
 import { askText, openWheel, openDays } from '../utils/nav'
 import { todayParts } from '../utils/time'
+import { ZUI, definePage, gotoPage } from '../utils/zos'
 
 const pad = (n) => (n < 10 ? '0' : '') + n
 const ROW = 54
 const GAP = 8
 
-Page({
+Page(definePage({
 	state: { draft: null, confirm: false, delTile: null, done: false },
 
 	onInit() {
@@ -37,7 +38,7 @@ Page({
 			ev.g = g.id
 		}
 		const ui = new Layer()
-		label(ui, 50, 22, W - 100, 30, draft.isNew ? 'Новое событие' : 'Событие', 22, C.dim, hmUI.align.CENTER_H)
+		label(ui, 50, 22, W - 100, 30, draft.isNew ? 'Новое событие' : 'Событие', 22, C.dim, ZUI.align.CENTER_H)
 		let y = 60
 		const x = PAD
 		const w = W - PAD * 2
@@ -51,7 +52,7 @@ Page({
 		tile(ui, x, y, w, ROW, hhmm(ev.s) + ' - ' + hhmm(ev.e), () => this.editTime(), C.card, 28)
 		y += ROW
 		if (g.shift) {
-			label(ui, x, y + 2, w, 22, 'в календаре: ' + hhmm((ev.s + g.shift + 1440) % 1440) + ' - ' + hhmm((ev.e + g.shift + 1440) % 1440) + ' (' + fmtShift(g.shift) + ')', 16, C.dim, hmUI.align.CENTER_H)
+			label(ui, x, y + 2, w, 22, 'в календаре: ' + hhmm((ev.s + g.shift + 1440) % 1440) + ' - ' + hhmm((ev.e + g.shift + 1440) % 1440) + ' (' + fmtShift(g.shift) + ')', 16, C.dim, ZUI.align.CENTER_H)
 			y += 24
 		}
 		y += GAP
@@ -103,7 +104,7 @@ Page({
 				draft.ev.g = gid
 			}
 		}
-		hmApp.gotoPage({ url: 'page/groups' })
+		gotoPage('page/groups')
 	},
 
 	editTime() {
@@ -213,4 +214,4 @@ Page({
 		gd().draft = null
 		back()
 	}
-})
+}))

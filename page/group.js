@@ -2,11 +2,12 @@ import { W, PAD, C, hideStatusBar, Layer, tile, button, back, label, tail, textO
 import { gd, store, saveStore, nextId } from '../utils/store'
 import { REP, REP_ORDER, PALETTE, COLOR_NAMES, fmtShift } from '../utils/cal'
 import { pickTile, askText, openWheel } from '../utils/nav'
+import { ZUI, definePage } from '../utils/zos'
 
 const ROW = 52
 const GAP = 8
 
-Page({
+Page(definePage({
 	state: { draft: null, confirm: false, delTile: null, pinTile: null, msg: null, done: false },
 
 	onInit() {
@@ -24,8 +25,8 @@ Page({
 		}
 		const g = draft.g
 		const ui = new Layer()
-		label(ui, 50, 22, W - 100, 30, draft.isNew ? 'Новая группа' : 'Группа', 22, C.dim, hmUI.align.CENTER_H)
-		this.state.msg = label(ui, PAD, 50, W - PAD * 2, 22, '', 16, C.danger, hmUI.align.CENTER_H)
+		label(ui, 50, 22, W - 100, 30, draft.isNew ? 'Новая группа' : 'Группа', 22, C.dim, ZUI.align.CENTER_H)
+		this.state.msg = label(ui, PAD, 50, W - PAD * 2, 22, '', 16, C.danger, ZUI.align.CENTER_H)
 		let y = 74
 		const x = PAD
 		const w = W - PAD * 2
@@ -36,13 +37,13 @@ Page({
 		y += ROW + GAP
 		tile(ui, x, y, w, ROW, REP[g.rep], () => this.editRep(), C.card, 22)
 		y += ROW + 2
-		label(ui, x, y, w, 22, 'Разовая: событие удаляется после срабатывания', 14, C.dim, hmUI.align.CENTER_H)
+		label(ui, x, y, w, 22, 'Разовая: событие удаляется после срабатывания', 14, C.dim, ZUI.align.CENTER_H)
 		y += 22 + GAP
 		tile(ui, x, y, w, ROW, 'Сдвиг: ' + fmtShift(g.shift), () => this.editShift(), C.card, 22)
 		y += ROW + GAP
 		this.state.pinTile = tile(ui, x, y, w, ROW, this.pinText(), () => this.togglePin(), g.pin ? C.accentPress : C.card, 22)
 		y += ROW + 2
-		label(ui, x, y, w, 22, 'Закреплённые вверху и главнее на главном', 14, C.dim, hmUI.align.CENTER_H)
+		label(ui, x, y, w, 22, 'Закреплённые вверху и главнее на главном', 14, C.dim, ZUI.align.CENTER_H)
 		y += 22 + GAP + 4
 
 		button(ui, x + 10, y, w - 20, ROW, 'Сохранить', () => this.save(), C.ok, 0x1f8a3b, 26)
@@ -145,11 +146,11 @@ Page({
 		const id = this.state.draft.g.id
 		const n = s.events.filter((e) => e.g === id).length
 		if (n > 0) {
-			this.state.msg.setProperty(hmUI.prop.TEXT, 'В группе событий: ' + n + '. Сначала убери их')
+			this.state.msg.setProperty(ZUI.prop.TEXT, 'В группе событий: ' + n + '. Сначала убери их')
 			return
 		}
 		if (s.groups.length <= 1) {
-			this.state.msg.setProperty(hmUI.prop.TEXT, 'Последнюю группу удалять нельзя')
+			this.state.msg.setProperty(ZUI.prop.TEXT, 'Последнюю группу удалять нельзя')
 			return
 		}
 		if (!this.state.confirm) {
@@ -165,4 +166,4 @@ Page({
 		gd().gdraft = null
 		back()
 	}
-})
+}))

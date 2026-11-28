@@ -1,18 +1,11 @@
 import { readText, writeText } from './fs'
+import { alarmSet, alarmCancel } from './zos'
 import { upcoming } from './cal'
 import { nowDate } from './time'
 
 const FILE = 'cal_alarms.json'
 const PAGE = 'page/alert'
 const MAX_ALARMS = 4
-
-function appId() {
-	try {
-		return hmApp.packageInfo().appId
-	} catch (e) {
-		return 1010101
-	}
-}
 
 // система будит приложение к началу ближайших событий (с учётом сдвига группы),
 // страница alert показывает событие и вибрирует; вызывается после любых изменений данных
@@ -24,7 +17,7 @@ export function reschedule(store) {
 		} catch (e) {}
 		old.forEach((id) => {
 			try {
-				hmApp.alarmCancel(id)
+				alarmCancel(id)
 			} catch (e) {}
 		})
 
@@ -40,7 +33,7 @@ export function reschedule(store) {
 			if (s === last) continue // одно пробуждение на момент, alert покажет все события сразу
 			last = s
 			try {
-				ids.push(hmApp.alarmNew({ file: PAGE, appid: appId(), delay: Math.max(1, Math.round((s - now) / 1000)) }))
+				ids.push(alarmSet(PAGE, Math.max(1, Math.round((s - now) / 1000))))
 			} catch (e) {}
 		}
 		writeText(FILE, JSON.stringify(ids))

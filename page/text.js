@@ -1,5 +1,6 @@
 import { W, PAD, C, hideStatusBar, Layer, button, back, label } from '../utils/ui'
 import { gd } from '../utils/store'
+import { ZUI, definePage } from '../utils/zos'
 
 // клавиши-символы занимают ячейки 0..32, служебные всегда в 33..35
 const LETTERS = {
@@ -27,7 +28,7 @@ function cellPos(i) {
 	}
 }
 
-Page({
+Page(definePage({
 	state: {
 		cfg: null,
 		text: '',
@@ -53,9 +54,9 @@ Page({
 			return
 		}
 		const ui = new Layer()
-		label(ui, 60, 8, W - 120, 24, this.state.cfg.title || '', 16, C.dim, hmUI.align.CENTER_H)
+		label(ui, 60, 8, W - 120, 24, this.state.cfg.title || '', 16, C.dim, ZUI.align.CENTER_H)
 
-		ui.add(hmUI.widget.FILL_RECT, {
+		ui.add(ZUI.widget.FILL_RECT, {
 			x: PAD + 4,
 			y: 36,
 			w: W - PAD * 2 - 8 - 92,
@@ -63,15 +64,15 @@ Page({
 			radius: 12,
 			color: C.card
 		})
-		this.state.preview = ui.add(hmUI.widget.TEXT, {
+		this.state.preview = ui.add(ZUI.widget.TEXT, {
 			x: PAD + 14,
 			y: 36,
 			w: W - PAD * 2 - 28 - 92,
 			h: 48,
 			color: C.text,
 			text_size: 22,
-			align_h: hmUI.align.RIGHT,
-			align_v: hmUI.align.CENTER_V,
+			align_h: ZUI.align.RIGHT,
+			align_v: ZUI.align.CENTER_V,
 			text: '|'
 		})
 		button(ui, W - PAD - 4 - 86, 36, 86, 48, 'OK', () => this.finish(), C.accent, C.accentPress, 22)
@@ -99,7 +100,7 @@ Page({
 	},
 
 	showSet(set, visible) {
-		set.items.forEach((w) => w.setProperty(hmUI.prop.VISIBLE, visible))
+		set.items.forEach((w) => w.setProperty(ZUI.prop.VISIBLE, visible))
 	},
 
 	type(ch) {
@@ -135,7 +136,7 @@ Page({
 		const t = this.state.text
 		// в поле влезает ~16 символов — показываем хвост
 		const tail = t.length > 16 ? '..' + t.slice(-15) : t
-		this.state.preview.setProperty(hmUI.prop.TEXT, tail + '|')
+		this.state.preview.setProperty(ZUI.prop.TEXT, tail + '|')
 	},
 
 	finish() {
@@ -145,4 +146,4 @@ Page({
 		this.state.cfg.onDone(v)
 		back()
 	}
-})
+}))

@@ -1,0 +1,147 @@
+// слой совместимости: Zepp OS 5.0 (Amazfit Bip 6, экран 390x450). При сборке заменяет utils/zos.js
+import * as zui from '@zos/ui'
+import * as router from '@zos/router'
+import * as fs from '@zos/fs'
+import * as alarm from '@zos/alarm'
+import * as sensor from '@zos/sensor'
+import * as display from '@zos/display'
+import * as device from '@zos/device'
+import * as zpage from '@zos/page'
+import * as zapp from '@zos/app'
+import { BaseApp } from '@zeppos/zml/base-app'
+import { BasePage } from '@zeppos/zml/base-page'
+
+// приложение рисует в «виртуальном» экране 336x384 (как GTS 4 mini), а здесь всё пересчитывается в настоящий
+export const W = 336
+export const H = 384
+
+let real = { width: 390, height: 450 }
+try {
+	const d = device.getDeviceInfo()
+	if (d && d.width && d.height) real = d
+} catch (e) {}
+const SX = real.width / W
+const SY = real.height / H
+
+const KX = ['x', 'w']
+const KY = ['y', 'h']
+const KS = ['text_size', 'radius', 'line_width']
+
+function scaleOpts(o) {
+	const r = Object.assign({}, o)
+	KX.forEach((k) => {
+		if (typeof r[k] === 'number') r[k] = Math.round(r[k] * SX)
+	})
+	KY.forEach((k) => {
+		if (typeof r[k] === 'number') r[k] = Math.round(r[k] * SY)
+	})
+	KS.forEach((k) => {
+		if (typeof r[k] === 'number') r[k] = Math.round(r[k] * SX)
+	})
+	return r
+}
+
+// как hmUI на 1.0: те же виджеты, перечисления и прокрутка страницами
+export const ZUI = Object.assign({}, zui, {
+	createWidget: (type, opts) => zui.createWidget(type, scaleOpts(opts)),
+	setScrollView: (paging, pageH, count) => {
+		zpage.setScrollMode({
+			mode: zpage.SCROLL_MODE_SWIPER,
+			options: { height: Math.round(pageH * SY), count }
+		})
+	},
+	scrollToPage: (index) => zpage.swipeToIndex({ index }),
+	getScrollCurrentPage: () => zpage.getSwiperIndex()
+})
+
+export function gotoPage(url) {
+	router.push({ url })
+}
+
+export function goBack() {
+	router.back()
+}
+
+export function appId() {
+	try {
+		return zapp.getPackageInfo().appId
+	} catch (e) {
+		return 1010101
+	}
+}
+
+// будильник системы: запускает страницу через delay секунд, возвращает номер
+export function alarmSet(page, delay) {
+	return alarm.set({ url: page, delay })
+}
+
+export function alarmCancel(id) {
+	alarm.cancel(id)
+}
+
+export function clockNow() {
+	return new Date()
+}
+
+export function keepScreenOn(sec) {
+	try {
+		display.setPageBrightTime({ brightTime: sec * 1000 })
+		display.setWakeUpRelaunch({ relaunch: true })
+	} catch (e) {}
+}
+
+export function createVibrator() {
+	const v = new sensor.Vibrator()
+	const scene = sensor.VIBRATOR_SCENE_STRONG_REMINDER !== undefined ? sensor.VIBRATOR_SCENE_STRONG_REMINDER : 9
+	return {
+		buzz() {
+			v.stop()
+			v.setMode(scene)
+			v.start()
+		}
+	}
+}
+
+// файлы в папке данных приложения; текст хранится как UTF-8
+export function fileRead(name) {
+	try {
+		if (!fs.statSync({ path: name })) return null
+		const t = fs.readFileSync({ path: name, options: { encoding: 'utf8' } })
+		return t || null
+	} catch (e) {
+		return null
+	}
+}
+
+export function fileWrite(name, text) {
+	try {
+		fs.writeFileSync({ path: name, data: text, options: { encoding: 'utf8' } })
+		return true
+	} catch (e) {
+		return false
+	}
+}
+
+export function defineApp(o) {
+	return BaseApp(o)
+}
+
+// BasePage даёт this.request(); связь с телефоном берём у текущей страницы
+export function definePage(o) {
+	const init = o.onInit
+	o.onInit = function (...args) {
+		const self = this
+		try {
+			getApp()._options.globalData.messageBuilder = {
+				request: (obj) => self.request({ method: obj.method, params: obj })
+			}
+		} catch (e) {}
+		if (init) return init.apply(this, args)
+	}
+	return BasePage(o)
+}
+
+// на Zepp OS 5.0 связь открывается сама при первом запросе страницы
+export function openPhone() {}
+
+export function closePhone() {}

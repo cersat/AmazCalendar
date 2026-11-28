@@ -1,9 +1,8 @@
-import './shared/device-polyfill'
-import { MessageBuilder } from './shared/message'
+import { defineApp, openPhone, closePhone } from './utils/zos'
 import { loadStore } from './utils/store'
 import { reschedule } from './utils/alarm'
 
-App({
+App(defineApp({
 	globalData: {
 		store: null,
 		messageBuilder: null,
@@ -25,15 +24,9 @@ App({
 		this.globalData.store = loadStore()
 		reschedule(this.globalData.store)
 		// связь с телефоном нужна только для правки с телефона; без неё всё работает
-		try {
-			const mb = new MessageBuilder({ appId: hmApp.packageInfo().appId })
-			mb.connect()
-			this.globalData.messageBuilder = mb
-		} catch (e) {}
+		openPhone(this.globalData)
 	},
 	onDestroy() {
-		try {
-			this.globalData.messageBuilder && this.globalData.messageBuilder.disConnect()
-		} catch (e) {}
+		closePhone(this.globalData)
 	}
-})
+}))

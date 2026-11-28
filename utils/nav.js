@@ -1,3 +1,4 @@
+import { gotoPage } from './zos'
 import { gd, store } from './store'
 import { dowOf, mondayOf } from './cal'
 import { nowDate } from './time'
@@ -6,7 +7,7 @@ import { nowDate } from './time'
 
 export function openEvent(ev) {
 	gd().draft = { ev: Object.assign({}, ev), isNew: false }
-	hmApp.gotoPage({ url: 'page/event' })
+	gotoPage('page/event')
 }
 
 export function openNew(y, m, d) {
@@ -14,7 +15,7 @@ export function openNew(y, m, d) {
 	if (!s.groups.length) {
 		// событию нужна группа: сначала создаём её
 		gd().sel = { mode: 'manage', hint: 'Сначала создай группу' }
-		hmApp.gotoPage({ url: 'page/groups' })
+		gotoPage('page/groups')
 		return
 	}
 	const now = nowDate()
@@ -27,18 +28,18 @@ export function openNew(y, m, d) {
 		isNew: true,
 		ev: { n: 'Событие', g: known ? s.last : s.groups[0].id, s: st, e: Math.min(st + 60, 1439), y, m, d, wd: 1 << dowOf(y, m, d) }
 	}
-	hmApp.gotoPage({ url: 'page/event' })
+	gotoPage('page/event')
 }
 
 export function openDay(a) {
 	gd().view = { y: a.y, m: a.m, d: a.d }
-	hmApp.gotoPage({ url: 'page/day' })
+	gotoPage('page/day')
 }
 
 export function openWeek(a) {
 	gd().week = mondayOf(a)
 	gd().weekIdx = null
-	hmApp.gotoPage({ url: 'page/week' })
+	gotoPage('page/week')
 }
 
 // выбор одного значения из списка (цвет, повтор...) тоже крутилкой
@@ -52,16 +53,16 @@ export function pickTile(cfg) {
 
 export function askText(cfg) {
 	gd().text = cfg
-	hmApp.gotoPage({ url: 'page/text' })
+	gotoPage('page/text')
 }
 
 export function openWheel(cfg) {
 	cfg.values = cfg.fields.map((f) => f.value)
 	gd().wheel = cfg
-	hmApp.gotoPage({ url: 'page/wheel' })
+	gotoPage('page/wheel')
 }
 
 export function openDays(cfg) {
 	gd().days = cfg
-	hmApp.gotoPage({ url: 'page/days' })
+	gotoPage('page/days')
 }
