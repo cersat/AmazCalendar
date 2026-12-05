@@ -42,8 +42,20 @@ function scaleOpts(o) {
 }
 
 // как hmUI на 1.0: те же виджеты, перечисления и прокрутка страницами
+// виджет-обёртка: размеры в setProperty(prop.MORE, ...) тоже пересчитываются
+function wrapWidget(w) {
+	return {
+		_w: w,
+		setProperty: (id, v) => w.setProperty(id, id === zui.prop.MORE && v && typeof v === 'object' ? scaleOpts(v) : v),
+		getProperty: (...a) => w.getProperty(...a),
+		addEventListener: (...a) => w.addEventListener(...a),
+		removeEventListener: (...a) => w.removeEventListener(...a)
+	}
+}
+
 export const ZUI = Object.assign({}, zui, {
-	createWidget: (type, opts) => zui.createWidget(type, scaleOpts(opts)),
+	createWidget: (type, opts) => wrapWidget(zui.createWidget(type, scaleOpts(opts))),
+	deleteWidget: (w) => zui.deleteWidget(w && w._w ? w._w : w),
 	setScrollView: (paging, pageH, count) => {
 		zpage.setScrollMode({
 			mode: zpage.SCROLL_MODE_SWIPER,
