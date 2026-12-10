@@ -1,4 +1,4 @@
-import { gotoPage } from './zos'
+import { gotoPage, systemKeyboard } from './zos'
 import { gd, store } from './store'
 import { dowOf, mondayOf } from './cal'
 import { nowDate } from './time'
@@ -52,6 +52,7 @@ export function pickTile(cfg) {
 }
 
 export function askText(cfg) {
+	if (systemKeyboard(cfg)) return
 	gd().text = cfg
 	gotoPage('page/text')
 }

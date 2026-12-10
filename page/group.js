@@ -166,4 +166,4 @@ Page(definePage({
 		gd().gdraft = null
 		back()
 	}
-}))
+}, 'page/group'))

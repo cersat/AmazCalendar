@@ -122,6 +122,11 @@ export function definePage(o) {
 	return o
 }
 
+// системная клавиатура есть только на новых часах; false — используем свою (page/text)
+export function systemKeyboard() {
+	return false
+}
+
 // связь с телефоном: объект с request(obj, opts) -> Promise({result}); без телефона просто не работает
 export function openPhone(g) {
 	try {

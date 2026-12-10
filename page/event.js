@@ -214,4 +214,4 @@ Page(definePage({
 		gd().draft = null
 		back()
 	}
-}))
+}, 'page/event'))

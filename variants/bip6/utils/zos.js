@@ -138,11 +138,15 @@ export function defineApp(o) {
 	return BaseApp(o)
 }
 
+// страница, на которой сейчас идёт ввод: после системной клавиатуры её нужно открыть заново
+let curUrl = ''
+
 // BasePage даёт this.request(); связь с телефоном берём у текущей страницы
-export function definePage(o) {
+export function definePage(o, url) {
 	const init = o.onInit
 	o.onInit = function (...args) {
 		const self = this
+		if (url) curUrl = url
 		try {
 			getApp()._options.globalData.messageBuilder = {
 				request: (obj) => self.request({ method: obj.method, params: obj })
@@ -151,6 +155,34 @@ export function definePage(o) {
 		if (init) return init.apply(this, args)
 	}
 	return BasePage(o)
+}
+
+// системная клавиатура Zepp OS (API_LEVEL 4.0+); false — её нет, тогда страница page/text с AmazKeyboard
+export function systemKeyboard(cfg) {
+	if (typeof zui.createKeyboard !== 'function' || !zui.inputType || !curUrl) return false
+	try {
+		zui.createKeyboard({
+			inputType: zui.inputType.CHAR,
+			text: cfg.value || '',
+			onComplete: (_, result) => {
+				try {
+					zui.deleteKeyboard()
+				} catch (e) {}
+				const v = String((result && result.data) || '').trim().slice(0, cfg.max || 60)
+				if (!v) return
+				cfg.onDone(v)
+				router.replace({ url: curUrl })
+			},
+			onCancel: () => {
+				try {
+					zui.deleteKeyboard()
+				} catch (e) {}
+			}
+		})
+		return true
+	} catch (e) {
+		return false
+	}
 }
 
 // на Zepp OS 5.0 связь открывается сама при первом запросе страницы
