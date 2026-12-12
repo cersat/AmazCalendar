@@ -19,16 +19,18 @@ const KEEP = 1 // нарисованными остаются открытая �
 const BUDGET = 14 // виджетов за один такт: рисуем и стираем порциями, чтобы экран не замирал
 const TICK_MS = 90
 const MERGE_GAP = 8 // минут
+const TAP_SLOP = 10 // пикселей: дальше палец уехал — это свайп, а не тап
 
 // неделя = страница, листается вверх/вниз. Каждая страница — очередь маленьких заданий;
 // за такт выполняется не больше BUDGET виджетов, сначала для открытой страницы, потом для соседних.
 // Ушедшие страницы стираются так же порциями. Опрос номера страницы и рисование — один таймер.
 Page(definePage({
-	state: { pages: {}, dying: [], timer: null, cur: BACK, base: null },
+	state: { pages: {}, dying: [], timer: null, cur: BACK, base: null, press: null },
 
 	onInit() {
 		this.state.pages = {}
 		this.state.dying = []
+		this.state.press = null
 		this.state.base = mondayOf(todayParts())
 		this.state.cur = typeof gd().weekIdx === 'number' ? gd().weekIdx : BACK
 	},
@@ -119,8 +121,8 @@ Page(definePage({
 				const open = () => openDay(a)
 				const head = label(ui, x, y0 + LABEL_Y, COL_W - 2, 32, WD[i] + '\n' + a.d, 14, isToday ? C.accent : C.dim, ZUI.align.CENTER_H, ZUI.text_style.WRAP)
 				const bg = ui.add(ZUI.widget.FILL_RECT, { x, y: gy, w: COL_W - 2, h: GRID_H, radius: 6, color: C.card })
-				head.addEventListener(ZUI.event.CLICK_UP, open)
-				bg.addEventListener(ZUI.event.CLICK_UP, open)
+				this.tappable(head, open)
+				this.tappable(bg, open)
 				return 2
 			})
 		}
@@ -149,19 +151,49 @@ Page(definePage({
 						radius: 3,
 						color: o.g.c
 					})
-					r.addEventListener(ZUI.event.CLICK_UP, open)
+					this.tappable(r, open)
 					n++
 				})
 				if (a.y === today.y && a.m === today.m && a.d === today.d) {
 					const t = nowDate()
 					const ny = gy + Math.round(((t.getHours() * 60 + t.getMinutes()) * HOUR_H) / 60)
-					ui.add(ZUI.widget.FILL_RECT, { x, y: ny, w: COL_W - 2, h: 2, color: C.now }).addEventListener(ZUI.event.CLICK_UP, open)
+					this.tappable(ui.add(ZUI.widget.FILL_RECT, { x, y: ny, w: COL_W - 2, h: 2, color: C.now }), open)
 					n++
 				}
 				return n
 			})
 		}
 		return jobs
+	},
+
+	// тап по колонке открывает день, свайп по ней — нет: система шлёт CLICK_UP и после перетаскивания
+	tappable(w, open) {
+		const st = this.state
+		w.addEventListener(ZUI.event.CLICK_DOWN, (info) => {
+			st.press = { y: info && typeof info.y === 'number' ? info.y : null, lastY: null, moved: 0, page: this.page() }
+		})
+		w.addEventListener(ZUI.event.MOVE, (info) => {
+			const p = st.press
+			if (!p || !info || typeof info.y !== 'number') return
+			if (p.lastY !== null) p.moved += Math.abs(info.y - p.lastY)
+			p.lastY = info.y
+		})
+		w.addEventListener(ZUI.event.CLICK_UP, (info) => {
+			const p = st.press
+			st.press = null
+			if (!p || p.moved > TAP_SLOP || this.page() !== p.page) return
+			if (p.y !== null && info && typeof info.y === 'number' && Math.abs(info.y - p.y) > TAP_SLOP) return
+			open()
+		})
+		return w
+	},
+
+	page() {
+		try {
+			return ZUI.getScrollCurrentPage()
+		} catch (e) {
+			return this.state.cur
+		}
 	},
 
 	add() {

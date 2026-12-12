@@ -110,6 +110,9 @@ export function createVibrator() {
 			v.stop()
 			v.setMode(scene)
 			v.start()
+		},
+		stop() {
+			v.stop()
 		}
 	}
 }

@@ -62,6 +62,9 @@ export function createVibrator() {
 			v.stop()
 			v.scene = 9
 			v.start()
+		},
+		stop() {
+			v.stop()
 		}
 	}
 }
