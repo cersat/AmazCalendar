@@ -87,6 +87,33 @@ export function button(layer, x, y, w, h, text, fn, color, pressColor, size) {
 	})
 }
 
+const TAP_SLOP = 10 // пикселей: дальше палец уехал — это прокрутка, а не тап
+
+// тап по виджетам: система шлёт CLICK_UP и после прокрутки страницы, такой CLICK_UP не считается
+export function onTap(widgets, fn) {
+	let press = null
+	const y = (info) => (info && typeof info.y === 'number' ? info.y : null)
+	widgets.forEach((w) => {
+		w.addEventListener(ZUI.event.CLICK_DOWN, (info) => {
+			press = { y: y(info), lastY: null, moved: 0 }
+		})
+		w.addEventListener(ZUI.event.MOVE, (info) => {
+			const v = y(info)
+			if (!press || v === null) return
+			if (press.lastY !== null) press.moved += Math.abs(v - press.lastY)
+			press.lastY = v
+		})
+		w.addEventListener(ZUI.event.CLICK_UP, (info) => {
+			const p = press
+			press = null
+			if (!p || p.moved > TAP_SLOP) return
+			const v = y(info)
+			if (p.y !== null && v !== null && Math.abs(v - p.y) > TAP_SLOP) return
+			fn()
+		})
+	})
+}
+
 // плитка: цветной прямоугольник + текст, оба ловят тап; цвет и текст можно менять на лету
 export function tile(layer, x, y, w, h, text, fn, color, size, textColor) {
 	const rect = layer.add(ZUI.widget.FILL_RECT, {
@@ -98,10 +125,7 @@ export function tile(layer, x, y, w, h, text, fn, color, size, textColor) {
 		color: color === undefined ? C.card : color
 	})
 	const txt = label(layer, x + 4, y, w - 8, h, text, size || 22, textColor, ZUI.align.CENTER_H)
-	if (fn) {
-		rect.addEventListener(ZUI.event.CLICK_UP, fn)
-		txt.addEventListener(ZUI.event.CLICK_UP, fn)
-	}
+	if (fn) onTap([rect, txt], fn)
 	return {
 		rect,
 		txt,

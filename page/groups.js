@@ -1,4 +1,4 @@
-import { W, PAD, C, hideStatusBar, Layer, tile, button, back, label, tail } from '../utils/ui'
+import { W, PAD, C, hideStatusBar, Layer, tile, button, back, label, tail, onTap } from '../utils/ui'
 import { gd, store } from '../utils/store'
 import { sortedGroups, REP, fmtShift, PALETTE } from '../utils/cal'
 import { ZUI, definePage, gotoPage } from '../utils/zos'
@@ -40,7 +40,7 @@ Page(definePage({
 			const bar = ui.add(ZUI.widget.FILL_RECT, { x: PAD, y, w: 12, h: ROW, radius: 6, color: g.c })
 			const name = label(ui, PAD + 20, y + 4, rw - 28, 30, (g.pin ? '* ' : '') + g.n, 22, C.text)
 			const sub = label(ui, PAD + 20, y + 34, rw - 28, 22, REP[g.rep] + ', ' + fmtShift(g.shift) + ', событий: ' + (counts[g.id] || 0), 14, C.dim)
-			;[rect, bar, name, sub].forEach((w) => w.addEventListener(ZUI.event.CLICK_UP, open))
+			onTap([rect, bar, name, sub], open)
 			if (pickMode) tile(ui, PAD + rw + 6, y, 52, ROW, 'Изм', () => this.edit(g), C.ctl, 16)
 			y += ROW + GAP
 		})

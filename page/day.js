@@ -1,4 +1,4 @@
-import { W, PAD, C, hideStatusBar, Layer, button, label, tail, textOn } from '../utils/ui'
+import { W, PAD, C, hideStatusBar, Layer, button, label, tail, textOn, onTap } from '../utils/ui'
 import { gd, store } from '../utils/store'
 import { dayOccurrences, layoutLanes, dowOf, WD, MON, hhmmMs } from '../utils/cal'
 import { openEvent, openNew } from '../utils/nav'
@@ -64,8 +64,7 @@ Page(definePage({
 				ZUI.align.LEFT,
 				tall ? ZUI.text_style.WRAP : ZUI.text_style.ELLIPSIS
 			)
-			rect.addEventListener(ZUI.event.CLICK_UP, open)
-			txt.addEventListener(ZUI.event.CLICK_UP, open)
+			onTap([rect, txt], open)
 		})
 
 		const t = todayParts()

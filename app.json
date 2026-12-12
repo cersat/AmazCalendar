@@ -5,8 +5,8 @@
 		"appName": "Супер-календарь",
 		"appType": "app",
 		"version": {
-			"code": 12,
-			"name": "0.7.5"
+			"code": 13,
+			"name": "0.7.6"
 		},
 		"icon": "icon.png",
 		"vender": "dar",
