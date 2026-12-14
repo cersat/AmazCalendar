@@ -1,4 +1,5 @@
 import { normalizeData, payloadOf } from './syncLogic'
+import { t, getLang } from './i18n'
 
 let timer = null
 let running = false
@@ -34,27 +35,27 @@ export function syncNow(persist) {
 	const s = g.store
 	if (!mb || !s) return
 	running = true
-	status('Телефон: синхронизация...')
+	status(t('syncing'))
 	const done = (text) => {
 		running = false
 		status(text)
 	}
-	const fail = () => done('Телефон: нет связи')
+	const fail = () => done(t('noLink'))
 	try {
-		mb.request({ method: 'SYNC', v: s.v || '', sv: s.sv || '', t: s.t || 0 }, { timeout: 12000 })
+		mb.request({ method: 'SYNC', v: s.v || '', sv: s.sv || '', t: s.t || 0, lang: getLang() }, { timeout: 12000 })
 			.then((res) => {
 				const r = (res && res.result) || {}
 				if (r.action === 'same') {
 					s.sv = s.v
 					persist(s)
-					done('Телефон: синхронизировано')
+					done(t('synced'))
 				} else if (r.action === 'send') {
 					return mb
 						.request({ method: 'PUSH', v: s.v || '', t: s.t || 0, data: payloadOf(s) }, { timeout: 30000 })
 						.then(() => {
 							s.sv = s.v
 							persist(s)
-							done('Телефон: синхронизировано')
+							done(t('synced'))
 						})
 				} else if (r.action === 'pull') {
 					const n = normalizeData(r.data)
@@ -66,14 +67,14 @@ export function syncNow(persist) {
 					s.sv = r.v
 					s.t = r.t || 0
 					persist(s)
-					done('Телефон: получены изменения')
+					done(t('pulled'))
 					if (g.onSync) {
 						try {
 							g.onSync()
 						} catch (e) {}
 					}
 				} else {
-					done('Телефон: нет связи')
+					done(t('noLink'))
 				}
 			})
 			.catch(fail)

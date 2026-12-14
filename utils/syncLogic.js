@@ -1,5 +1,6 @@
 // чистая логика обмена «часы <-> телефон», общая для часов, фонового сервиса и страницы настроек
-import { PALETTE, REP } from './cal'
+import { PALETTE, REP_ORDER } from './cal'
+import { t } from './i18n'
 
 export function newVer() {
 	return Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36)
@@ -32,10 +33,10 @@ export function normalizeData(data) {
 		if (!g || g.id === undefined) return
 		out.groups.push({
 			id: toInt(g.id, 0),
-			n: String(g.n === undefined ? 'Группа' : g.n).slice(0, 40),
+			n: String(g.n === undefined ? t('group') : g.n).slice(0, 40),
 			c: toInt(g.c, PALETTE[0]),
 			shift: Math.max(-1440, Math.min(1440, toInt(g.shift, 0))),
-			rep: REP[g.rep] ? g.rep : 'daily',
+			rep: REP_ORDER.indexOf(g.rep) >= 0 ? g.rep : 'daily',
 			pin: g.pin === true || g.pin === 'true'
 		})
 	})
@@ -47,7 +48,7 @@ export function normalizeData(data) {
 		if (e.wd === undefined && e.w !== undefined) wd = 1 << (toInt(e.w, 0) % 7)
 		out.events.push({
 			id: toInt(e.id, 0),
-			n: String(e.n === undefined ? 'Событие' : e.n).slice(0, 60),
+			n: String(e.n === undefined ? t('event') : e.n).slice(0, 60),
 			g: toInt(e.g, 0),
 			s,
 			e: en,

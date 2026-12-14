@@ -8,8 +8,10 @@ import * as display from '@zos/display'
 import * as device from '@zos/device'
 import * as zpage from '@zos/page'
 import * as zapp from '@zos/app'
+import { getLanguage } from '@zos/settings'
 import { BaseApp } from '@zeppos/zml/base-app'
 import { BasePage } from '@zeppos/zml/base-page'
+import { setLang } from './i18n'
 
 // приложение рисует в «виртуальном» экране 336x384 (как GTS 4 mini), а здесь всё пересчитывается в настоящий
 export const W = 336
@@ -78,9 +80,20 @@ export function appId() {
 	try {
 		return zapp.getPackageInfo().appId
 	} catch (e) {
-		return 1010101
+		return 1141297
 	}
 }
+
+// язык часов: номер из getLanguage(), 4 — ru-RU; всё остальное показываем по-английски
+function watchLang() {
+	try {
+		return getLanguage() === 4 ? 'ru' : 'en'
+	} catch (e) {
+		return 'en'
+	}
+}
+
+setLang(watchLang())
 
 // будильник системы: запускает страницу через delay секунд, возвращает номер
 export function alarmSet(page, delay) {

@@ -1,6 +1,7 @@
 // слой совместимости: Zepp OS 1.0 (GTS 4 mini). Для Bip 6 (Zepp OS 5.0) при сборке подставляется variants/bip6/utils/zos.js
 import '../shared/device-polyfill'
 import { MessageBuilder } from '../shared/message'
+import { setLang } from './i18n'
 
 export const ZUI = hmUI
 
@@ -20,9 +21,20 @@ export function appId() {
 	try {
 		return hmApp.packageInfo().appId
 	} catch (e) {
-		return 1010101
+		return 1141297
 	}
 }
+
+// язык часов: номер из hmSetting.getLanguage(), 4 — ru-RU; всё остальное показываем по-английски
+function watchLang() {
+	try {
+		return hmSetting.getLanguage() === 4 ? 'ru' : 'en'
+	} catch (e) {
+		return 'en'
+	}
+}
+
+setLang(watchLang())
 
 // будильник системы: запускает страницу через delay секунд, возвращает номер
 export function alarmSet(page, delay) {

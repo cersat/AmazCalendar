@@ -2,6 +2,7 @@ import { W, PAD, C, hideStatusBar, Layer, back, label } from '../utils/ui'
 import { gd } from '../utils/store'
 import { ZUI, definePage } from '../utils/zos'
 import { getText } from '../lib/amazkeyboard'
+import { getLang } from '../utils/i18n'
 
 Page(definePage({
 	state: {
@@ -55,6 +56,7 @@ Page(definePage({
 			h: 288,
 			text: cfg.value || '',
 			maxLen: cfg.max || 60,
+			languages: getLang() === 'ru' ? ['ru', 'en'] : ['en', 'ru'],
 			sendLabel: 'OK',
 			onChange: (t) => this.show(t),
 			onSend: (t) => this.finish(t)

@@ -1,6 +1,7 @@
 import { W, PAD, C, hideStatusBar, Layer, tile, button, back, label, tail, textOn } from '../utils/ui'
 import { gd, store, saveStore, nextId } from '../utils/store'
-import { groupMap, REP, hhmm, WD, MON, fmtShift, dowOf, dim, daysLabel } from '../utils/cal'
+import { groupMap, repName, hhmm, wdName, monName, fmtShift, dowOf, dim, daysLabel, WORK_DAYS } from '../utils/cal'
+import { t, nth } from '../utils/i18n'
 import { askText, openWheel, openDays } from '../utils/nav'
 import { todayParts } from '../utils/time'
 import { ZUI, definePage, gotoPage } from '../utils/zos'
@@ -38,7 +39,7 @@ Page(definePage({
 			ev.g = g.id
 		}
 		const ui = new Layer()
-		label(ui, 50, 22, W - 100, 30, draft.isNew ? 'Новое событие' : 'Событие', 22, C.dim, ZUI.align.CENTER_H)
+		label(ui, 50, 22, W - 100, 30, draft.isNew ? t('newEvent') : t('event'), 22, C.dim, ZUI.align.CENTER_H)
 		let y = 60
 		const x = PAD
 		const w = W - PAD * 2
@@ -52,7 +53,7 @@ Page(definePage({
 		tile(ui, x, y, w, ROW, hhmm(ev.s) + ' - ' + hhmm(ev.e), () => this.editTime(), C.card, 28)
 		y += ROW
 		if (g.shift) {
-			label(ui, x, y + 2, w, 22, 'в календаре: ' + hhmm((ev.s + g.shift + 1440) % 1440) + ' - ' + hhmm((ev.e + g.shift + 1440) % 1440) + ' (' + fmtShift(g.shift) + ')', 16, C.dim, ZUI.align.CENTER_H)
+			label(ui, x, y + 2, w, 22, t('inCalendar') + hhmm((ev.s + g.shift + 1440) % 1440) + ' - ' + hhmm((ev.e + g.shift + 1440) % 1440) + ' (' + fmtShift(g.shift) + ')', 16, C.dim, ZUI.align.CENTER_H)
 			y += 24
 		}
 		y += GAP
@@ -60,35 +61,35 @@ Page(definePage({
 		this.dateRow(ui, x, y, w, ev, g)
 		y += ROW + GAP + 6
 
-		button(ui, x + 10, y, w - 20, ROW, 'Сохранить', () => this.save(), C.ok, 0x1f8a3b, 26)
+		button(ui, x + 10, y, w - 20, ROW, t('save'), () => this.save(), C.ok, 0x1f8a3b, 26)
 		y += ROW + GAP
 		if (!draft.isNew) {
-			this.state.delTile = tile(ui, x + 10, y, w - 20, 48, 'Удалить', () => this.remove(), C.dangerBg, 22, C.danger)
+			this.state.delTile = tile(ui, x + 10, y, w - 20, 48, t('del'), () => this.remove(), C.dangerBg, 22, C.danger)
 			y += 48 + GAP
 		}
 		tail(ui, y, 70)
 	},
 
 	dateRow(ui, x, y, w, ev, g) {
-		const dm = ev.d + ' ' + MON[ev.m - 1]
+		const dm = ev.d + ' ' + monName(ev.m)
 		if (g.rep === 'once') {
-			tile(ui, x, y, w, ROW, dm + ' ' + ev.y + ', ' + WD[dowOf(ev.y, ev.m, ev.d)], () => this.editDate('ymd'), C.card, 22)
+			tile(ui, x, y, w, ROW, dm + ' ' + ev.y + ', ' + wdName(dowOf(ev.y, ev.m, ev.d)), () => this.editDate('ymd'), C.card, 22)
 		} else if (g.rep === 'yearly') {
-			tile(ui, x, y, w, ROW, 'Каждый год: ' + dm, () => this.editDate('md'), C.card, 22)
+			tile(ui, x, y, w, ROW, t('everyYear', dm), () => this.editDate('md'), C.card, 22)
 		} else if (g.rep === 'monthly') {
-			tile(ui, x, y, w, ROW, 'Каждый месяц: ' + ev.d + '-го', () => this.editDate('d'), C.card, 22)
+			tile(ui, x, y, w, ROW, t('everyMonth', nth(ev.d)), () => this.editDate('d'), C.card, 22)
 		} else if (g.rep === 'weekly') {
-			tile(ui, x, y, w, ROW, 'Дни: ' + daysLabel(ev.wd), () => this.editWeekdays(), C.card, 20)
+			tile(ui, x, y, w, ROW, t('days', daysLabel(ev.wd)), () => this.editWeekdays(), C.card, 20)
 		} else {
-			tile(ui, x, y, w, ROW, REP[g.rep] + (g.rep === 'weekdays' ? ' (Пн-Пт)' : ''), null, C.card, 22, C.dim)
+			tile(ui, x, y, w, ROW, repName(g.rep) + (g.rep === 'weekdays' ? ' (' + daysLabel(WORK_DAYS) + ')' : ''), null, C.card, 22, C.dim)
 		}
 	},
 
 	editName() {
 		const draft = this.state.draft
 		askText({
-			title: 'Название',
-			value: draft.isNew && draft.ev.n === 'Событие' ? '' : draft.ev.n,
+			title: t('name'),
+			value: draft.isNew && draft.ev.n === t('event') ? '' : draft.ev.n,
 			max: 40,
 			onDone: (v) => {
 				draft.ev.n = v
@@ -114,13 +115,13 @@ Page(definePage({
 		const mins = []
 		for (let m = 0; m < 60; m++) mins.push({ label: pad(m), value: m })
 		openWheel({
-			title: 'Время',
+			title: t('time'),
 			fmt: (l) => l[0] + ':' + l[1] + ' - ' + l[2] + ':' + l[3],
 			fields: [
-				{ label: 'начало ч', items: hours, value: Math.floor(ev.s / 60) },
-				{ label: 'мин', items: mins, value: ev.s % 60 },
-				{ label: 'конец ч', items: hours, value: Math.floor(ev.e / 60) },
-				{ label: 'мин', items: mins, value: ev.e % 60 }
+				{ label: t('startH'), items: hours, value: Math.floor(ev.s / 60) },
+				{ label: t('min'), items: mins, value: ev.s % 60 },
+				{ label: t('endH'), items: hours, value: Math.floor(ev.e / 60) },
+				{ label: t('min'), items: mins, value: ev.e % 60 }
 			],
 			onDone: (v) => {
 				let s = v[0] * 60 + v[1]
@@ -140,17 +141,17 @@ Page(definePage({
 		const ev = this.state.draft.ev
 		const days = []
 		for (let d = 1; d <= 31; d++) days.push({ label: String(d), value: d })
-		const months = MON.map((n, i) => ({ label: n, value: i + 1 }))
-		const fl = [{ label: 'число', items: days, value: ev.d }]
-		if (fields !== 'd') fl.push({ label: 'месяц', items: months, value: ev.m })
+		const months = t('mon').map((n, i) => ({ label: n, value: i + 1 }))
+		const fl = [{ label: t('day'), items: days, value: ev.d }]
+		if (fields !== 'd') fl.push({ label: t('month'), items: months, value: ev.m })
 		if (fields === 'ymd') {
-			const t = todayParts()
+			const today = todayParts()
 			const years = []
-			for (let y = Math.min(t.y - 1, ev.y); y <= Math.max(t.y + 10, ev.y); y++) years.push({ label: String(y), value: y })
-			fl.push({ label: 'год', items: years, value: ev.y })
+			for (let y = Math.min(today.y - 1, ev.y); y <= Math.max(today.y + 10, ev.y); y++) years.push({ label: String(y), value: y })
+			fl.push({ label: t('year'), items: years, value: ev.y })
 		}
 		openWheel({
-			title: fields === 'ymd' ? 'Дата' : fields === 'md' ? 'День в году' : 'Число месяца',
+			title: fields === 'ymd' ? t('date') : fields === 'md' ? t('dayOfYear') : t('dayOfMonth'),
 			fields: fl,
 			onDone: (v) => {
 				const d = v[0]
@@ -201,7 +202,7 @@ Page(definePage({
 		if (this.state.done) return
 		if (!this.state.confirm) {
 			this.state.confirm = true
-			this.state.delTile.setText('Точно удалить?')
+			this.state.delTile.setText(t('sure'))
 			this.state.delTile.setColor(C.danger)
 			this.state.delTile.setTextColor(C.text)
 			return

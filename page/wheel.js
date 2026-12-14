@@ -2,6 +2,7 @@ import { W, PAD, C, hideStatusBar, Layer, button, back, label } from '../utils/u
 import { gd } from '../utils/store'
 import { createWheel } from '../utils/wheel'
 import { ZUI, definePage } from '../utils/zos'
+import { t } from '../utils/i18n'
 
 // форма из крутилок: по столбцу на каждое число
 const ITEM_H = 46
@@ -49,7 +50,7 @@ Page(definePage({
 				})
 			)
 		})
-		button(ui, 70, LIST_Y + SLOTS * ITEM_H + 10, W - 140, 46, 'Готово', () => this.finish(), C.ok, 0x1f8a3b, 24)
+		button(ui, 70, LIST_Y + SLOTS * ITEM_H + 10, W - 140, 46, t('done'), () => this.finish(), C.ok, 0x1f8a3b, 24)
 		this.updatePreview()
 	},
 

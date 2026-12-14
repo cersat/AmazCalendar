@@ -1,12 +1,12 @@
 {
 	"configVersion": "v2",
 	"app": {
-		"appId": 1010101,
+		"appId": 1141297,
 		"appName": "Супер-календарь",
 		"appType": "app",
 		"version": {
-			"code": 13,
-			"name": "0.7.6"
+			"code": 14,
+			"name": "0.7.7"
 		},
 		"icon": "icon.png",
 		"vender": "dar",
@@ -68,5 +68,5 @@
 			"appName": "Super Calendar"
 		}
 	},
-	"defaultLanguage": "ru-RU"
+	"defaultLanguage": "en-US"
 }

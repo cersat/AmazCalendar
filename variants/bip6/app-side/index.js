@@ -17,6 +17,8 @@ AppSideService(
 		onRequest(req, res) {
 			const p = req.params || {}
 			if (p.method === 'SYNC') {
+				// язык часов: на нём показывается страница настроек
+				if ((p.lang === 'ru' || p.lang === 'en') && settings.settingsStorage.getItem('lang') !== p.lang) settings.settingsStorage.setItem('lang', p.lang)
 				const phone = load()
 				const d = decide(p, phone)
 				const out = { action: d.action }

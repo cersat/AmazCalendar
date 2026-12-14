@@ -1,22 +1,31 @@
 // чистая логика календаря: без обращений к API часов, поэтому проверяется в node
+import { t } from './i18n'
+
 export const MIN = 60000
-export const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-export const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
-export const REP = {
-	once: 'Один раз',
-	yearly: 'Каждый год',
-	monthly: 'Каждый месяц',
-	weekly: 'Каждую неделю',
-	weekdays: 'По будням',
-	daily: 'Каждый день'
+
+// день недели 0 = Пн ... 6 = Вс
+export function wdName(i) {
+	return t('wd')[i]
 }
+
+// месяц 1..12
+export function monName(m) {
+	return t('mon')[m - 1]
+}
+
+export function repName(rep) {
+	return t('rep_' + rep)
+}
+
+export function colorName(i) {
+	return t('colors')[i]
+}
+
 export const REP_ORDER = ['once', 'yearly', 'monthly', 'weekly', 'weekdays', 'daily']
 export const PALETTE = [
 	0xe53935, 0xfb8c00, 0xfdd835, 0x7cb342, 0x00897b, 0x039be5,
 	0x3949ab, 0x8e24aa, 0xd81b60, 0x6d4c41, 0x757575, 0xf5f5f5
 ]
-
-export const COLOR_NAMES = ['Красный', 'Оранжевый', 'Жёлтый', 'Зелёный', 'Бирюзовый', 'Голубой', 'Синий', 'Фиолетовый', 'Розовый', 'Коричневый', 'Серый', 'Белый']
 
 export function pad2(n) {
 	return (n < 10 ? '0' : '') + n
@@ -40,8 +49,8 @@ export function dowOf(y, m, d) {
 }
 
 export function addDays(a, n) {
-	const t = new Date(a.y, a.m - 1, a.d + n)
-	return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }
+	const x = new Date(a.y, a.m - 1, a.d + n)
+	return { y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate() }
 }
 
 export function cmpDate(a, b) {
@@ -60,17 +69,17 @@ export function fmtDur(ms) {
 	s -= h * 3600
 	const m = Math.floor(s / 60)
 	s -= m * 60
-	return (d ? d + 'д ' : '') + h + ':' + pad2(m) + ':' + pad2(s)
+	return (d ? d + t('u_d') + ' ' : '') + h + ':' + pad2(m) + ':' + pad2(s)
 }
 
 export function fmtLen(min) {
 	const h = Math.floor(min / 60)
 	const m = min % 60
-	return (h ? h + 'ч' : '') + (m ? (h ? ' ' : '') + m + 'м' : '')
+	return (h ? h + t('u_h') : '') + (m ? (h ? ' ' : '') + m + t('u_m') : '')
 }
 
 export function fmtShift(min) {
-	if (!min) return 'без сдвига'
+	if (!min) return t('noShift')
 	return (min > 0 ? '+' : '-') + fmtLen(Math.abs(min))
 }
 
@@ -310,12 +319,12 @@ export const WORK_DAYS = 31
 
 export function daysLabel(mask) {
 	mask &= 127
-	if (mask === 127) return 'Каждый день'
-	if (mask === 31) return 'Пн-Пт'
-	if (mask === 96) return 'Сб, Вс'
-	if (!mask) return 'дни не выбраны'
+	if (mask === 127) return t('everyDay')
+	if (mask === 31) return t('monFri')
+	if (mask === 96) return t('satSun')
+	if (!mask) return t('noDays')
 	const out = []
-	for (let i = 0; i < 7; i++) if ((mask >> i) & 1) out.push(WD[i])
+	for (let i = 0; i < 7; i++) if ((mask >> i) & 1) out.push(wdName(i))
 	return out.join(', ')
 }
 

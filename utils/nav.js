@@ -2,6 +2,7 @@ import { gotoPage, systemKeyboard } from './zos'
 import { gd, store } from './store'
 import { dowOf, mondayOf } from './cal'
 import { nowDate } from './time'
+import { t } from './i18n'
 
 // страницы общаются через globalData: перед переходом кладём «черновик», страница его читает
 
@@ -14,7 +15,7 @@ export function openNew(y, m, d) {
 	const s = store()
 	if (!s.groups.length) {
 		// событию нужна группа: сначала создаём её
-		gd().sel = { mode: 'manage', hint: 'Сначала создай группу' }
+		gd().sel = { mode: 'manage', hint: t('groupFirst') }
 		gotoPage('page/groups')
 		return
 	}
@@ -26,7 +27,7 @@ export function openNew(y, m, d) {
 	const known = s.groups.some((g) => g.id === s.last)
 	gd().draft = {
 		isNew: true,
-		ev: { n: 'Событие', g: known ? s.last : s.groups[0].id, s: st, e: Math.min(st + 60, 1439), y, m, d, wd: 1 << dowOf(y, m, d) }
+		ev: { n: t('event'), g: known ? s.last : s.groups[0].id, s: st, e: Math.min(st + 60, 1439), y, m, d, wd: 1 << dowOf(y, m, d) }
 	}
 	gotoPage('page/event')
 }

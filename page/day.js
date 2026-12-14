@@ -1,6 +1,6 @@
 import { W, PAD, C, hideStatusBar, Layer, button, label, tail, textOn, onTap } from '../utils/ui'
 import { gd, store } from '../utils/store'
-import { dayOccurrences, layoutLanes, dowOf, WD, MON, hhmmMs } from '../utils/cal'
+import { dayOccurrences, layoutLanes, dowOf, wdName, monName, hhmmMs } from '../utils/cal'
 import { openEvent, openNew } from '../utils/nav'
 import { todayParts, nowDate } from '../utils/time'
 import { ZUI, definePage } from '../utils/zos'
@@ -35,7 +35,7 @@ Page(definePage({
 		const v = gd().view
 		const ui = this.state.content
 		ui.clear()
-		this.state.title.setProperty(ZUI.prop.TEXT, WD[dowOf(v.y, v.m, v.d)] + ' ' + v.d + ' ' + MON[v.m - 1])
+		this.state.title.setProperty(ZUI.prop.TEXT, wdName(dowOf(v.y, v.m, v.d)) + ' ' + v.d + ' ' + monName(v.m))
 
 		for (let h = 0; h <= 24; h++) {
 			const y = TOP_Y + h * HOUR_H

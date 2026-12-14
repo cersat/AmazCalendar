@@ -2,6 +2,7 @@ import { W, H, PAD, C, hideStatusBar, Layer, button, label, textOn, back } from 
 import { nowDate } from '../utils/time'
 import { dueNow, markAlerted } from '../utils/alerts'
 import { hhmmMs } from '../utils/cal'
+import { t } from '../utils/i18n'
 import { ZUI, createVibrator, definePage, gotoPage, keepScreenOn } from '../utils/zos'
 
 // экран оповещения: открывается будильником системы (даже если приложение закрыто) или из главной
@@ -35,10 +36,10 @@ Page(definePage({
 		label(ui, PAD, 52, W - PAD * 2, 150, o.ev.n, 36, fg, ZUI.align.CENTER_H, ZUI.text_style.WRAP)
 		label(ui, PAD, 206, W - PAD * 2, 36, hhmmMs(o.s) + ' - ' + hhmmMs(o.e), 28, fg, ZUI.align.CENTER_H)
 		if (due.length > 1) {
-			label(ui, PAD, 244, W - PAD * 2, 26, 'и ещё событий: ' + (due.length - 1), 18, fg, ZUI.align.CENTER_H)
+			label(ui, PAD, 244, W - PAD * 2, 26, t('moreEvents', due.length - 1), 18, fg, ZUI.align.CENTER_H)
 		}
 		button(ui, 30, 282, 130, 56, 'OK', () => back(), C.bg, C.cardPress, 28)
-		button(ui, 168, 282, 138, 56, 'Календарь', () => gotoPage('page/index'), C.card, C.cardPress, 20)
+		button(ui, 168, 282, 138, 56, t('calendar'), () => gotoPage('page/index'), C.card, C.cardPress, 20)
 
 		try {
 			this.state.vib = createVibrator()

@@ -1,6 +1,6 @@
 import { W, H, C, hideStatusBar, Layer, button, label } from '../utils/ui'
 import { gd, store } from '../utils/store'
-import { dayOccurrences, layoutLanes, mergeBlocks, addDays, mondayOf, WD, MON } from '../utils/cal'
+import { dayOccurrences, layoutLanes, mergeBlocks, addDays, mondayOf, wdName, monName } from '../utils/cal'
 import { openDay, openNew } from '../utils/nav'
 import { todayParts, nowDate } from '../utils/time'
 import { ZUI, definePage } from '../utils/zos'
@@ -108,7 +108,7 @@ Page(definePage({
 		const jobs = []
 
 		jobs.push(() => {
-			label(ui, 46, y0 + 14, 200, 40, mon.d + ' ' + MON[mon.m - 1] + ' - ' + sun.d + ' ' + MON[sun.m - 1], 20, C.text, ZUI.align.LEFT)
+			label(ui, 46, y0 + 14, 200, 40, mon.d + ' ' + monName(mon.m) + ' - ' + sun.d + ' ' + monName(sun.m), 20, C.text, ZUI.align.LEFT)
 			button(ui, 258, y0 + 16, 50, 40, '+', () => this.add(), C.accent, C.accentPress, 30)
 			return 2
 		})
@@ -119,7 +119,7 @@ Page(definePage({
 				const x = X0 + i * COL_W
 				const isToday = a.y === today.y && a.m === today.m && a.d === today.d
 				const open = () => openDay(a)
-				const head = label(ui, x, y0 + LABEL_Y, COL_W - 2, 32, WD[i] + '\n' + a.d, 14, isToday ? C.accent : C.dim, ZUI.align.CENTER_H, ZUI.text_style.WRAP)
+				const head = label(ui, x, y0 + LABEL_Y, COL_W - 2, 32, wdName(i) + '\n' + a.d, 14, isToday ? C.accent : C.dim, ZUI.align.CENTER_H, ZUI.text_style.WRAP)
 				const bg = ui.add(ZUI.widget.FILL_RECT, { x, y: gy, w: COL_W - 2, h: GRID_H, radius: 6, color: C.card })
 				this.tappable(head, open)
 				this.tappable(bg, open)
